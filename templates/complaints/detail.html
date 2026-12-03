@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <h3>Complaint {{ complaint.complaint_number }}</h3>
+    
+    <div class="card mt-3">
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-3">Parcel</dt>
+          <dd class="col-sm-9">{{ complaint.parcel.parcel_id }} (Survey: {{ complaint.parcel.survey_number }})</dd>
+
+          <dt class="col-sm-3">Status</dt>
+          <dd class="col-sm-9">
+            <span class="badge {% if complaint.status == 'RESOLVED' %}bg-success{% elif complaint.status == 'REJECTED' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+              {{ complaint.get_status_display }}
+            </span>
+          </dd>
+
+          <dt class="col-sm-3">Assigned To</dt>
+          <dd class="col-sm-9">{{ complaint.assigned_officer.username|default:"Unassigned" }}</dd>
+
+          <dt class="col-sm-3">Description</dt>
+          <dd class="col-sm-9">{{ complaint.description|linebreaks }}</dd>
+
+          <dt class="col-sm-3">Officer Remarks</dt>
+          <dd class="col-sm-9">{{ complaint.officer_remarks|default:"No remarks yet." }}</dd>
+        </dl>
+      </div>
+    </div>
+
+    <!-- OFFICER & ADMIN ACTIONS -->
+    {% if user.role == 'OFFICER' or user.role == 'ADMIN' %}
+      
+      {% if complaint.status == 'RESOLVED' or complaint.status == 'REJECTED' %}
+        <div class="alert alert-success mt-4">
+          <strong>Case Closed:</strong> This complaint is {{ complaint.get_status_display }}. No further changes can be made.
+        </div>
+      {% else %}
+        
+        <!-- ADMIN ASSIGNMENT LOGIC -->
+        {% if user.role == 'ADMIN' %}
+          <div class="card mt-4 border-warning">
+            <div class="card-header bg-warning text-dark">Admin Assignment</div>
+            <div class="card-body">
+              <form method="post" class="row g-2 align-items-end">
+                {% csrf_token %}
+                <div class="col-md-8">
+                  <label class="form-label">Assign to Officer / Admin</label>
+                  <select name="officer_id" class="form-select">
+                    {% for officer in officers %}
+                      <option value="{{ officer.id }}" {% if complaint.assigned_officer.id == officer.id %}selected{% endif %}>
+                        {{ officer.username }} ({{ officer.role }})
+                      </option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div class="col-md-4">
+                  <button type="submit" name="action" value="assign_other" class="btn btn-warning w-100">Update Assignment</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        {% endif %}
+
+        <!-- OFFICER ACTIONS -->
+        <div class="card mt-4 border-primary">
+          <div class="card-header bg-primary text-white">
+            {% if user.role == 'ADMIN' %}Status Update{% else %}Officer Actions{% endif %}
+          </div>
+          <div class="card-body">
+            {% if not complaint.assigned_officer and user.role == 'OFFICER' %}
+              <form method="post" class="mb-3">
+                {% csrf_token %}
+                <p>This complaint is currently unassigned.</p>
+                <button type="submit" name="action" value="assign_self" class="btn btn-warning">Assign to Me</button>
+              </form>
+            {% else %}
+              <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update_status">
+                <div class="mb-3">
+                  <label class="form-label">Update Status</label>
+                  <select name="status" class="form-select">
+                    <option value="UNDER_REVIEW" {% if complaint.status == 'UNDER_REVIEW' %}selected{% endif %}>Under Review</option>
+                    <option value="IN_PROGRESS" {% if complaint.status == 'IN_PROGRESS' %}selected{% endif %}>In Progress</option>
+                    <option value="RESOLVED" {% if complaint.status == 'RESOLVED' %}selected{% endif %}>Resolved</option>
+                    <option value="REJECTED" {% if complaint.status == 'REJECTED' %}selected{% endif %}>Rejected</option>
+                  </select>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Remarks (Visible to Citizen)</label>
+                  <textarea name="remarks" class="form-control" rows="3">{{ complaint.officer_remarks }}</textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Save Update</button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      {% endif %}
+    {% endif %}
+
+    <a href="{% url 'complaint_list' %}" class="btn btn-secondary mt-3">Back to List</a>
+  </div>
+</div>
+{% endblock %}

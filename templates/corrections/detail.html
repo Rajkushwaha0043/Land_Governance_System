@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <h3>Correction Request #{{ cr.id }}</h3>
+    <div class="card mt-3">
+      <div class="card-body">
+        <dl class="row">
+          <dt class="col-sm-4">Parcel ID</dt>
+          <dd class="col-sm-8">{{ cr.parcel.parcel_id }} (Survey: {{ cr.parcel.survey_number }})</dd>
+
+          <dt class="col-sm-4">Status</dt>
+          <dd class="col-sm-8"><span class="badge bg-primary">{{ cr.get_status_display }}</span></dd>
+
+          <dt class="col-sm-4">Field to Correct</dt>
+          <dd class="col-sm-8">{{ cr.field_to_correct }}</dd>
+
+          <dt class="col-sm-4">Existing Value</dt>
+          <dd class="col-sm-8"><code>{{ cr.existing_value|default:"None" }}</code></dd>
+
+          <dt class="col-sm-4">Proposed Value</dt>
+          <dd class="col-sm-8"><code>{{ cr.proposed_value }}</code></dd>
+
+          {% if cr.supporting_document %}
+          <dt class="col-sm-4">Supporting Document</dt>
+          <dd class="col-sm-8"><a href="{{ cr.supporting_document.url }}" target="_blank">View Document</a></dd>
+          {% endif %}
+        </dl>
+
+        {% if cr.review_remarks %}
+          <div class="alert alert-info">
+            <strong>Officer Remarks:</strong> {{ cr.review_remarks }}
+          </div>
+        {% endif %}
+        
+        {% if cr.admin_remarks %}
+          <div class="alert alert-success">
+            <strong>Admin Remarks:</strong> {{ cr.admin_remarks }}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- OFFICER FORM -->
+    {% if user.role == 'OFFICER' and cr.status == 'SUBMITTED' %}
+      <div class="card mt-4 border-primary">
+        <div class="card-header bg-primary text-white">Officer Review</div>
+        <div class="card-body">
+          <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+              <label class="form-label">Remarks (Required)</label>
+              <textarea name="remarks" class="form-control" rows="3" required></textarea>
+            </div>
+            <button type="submit" name="action" value="approve" class="btn btn-success">Approve</button>
+            <button type="submit" name="action" value="reject" class="btn btn-danger">Reject</button>
+          </form>
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- ADMIN FORM -->
+    {% if user.role == 'ADMIN' and cr.status == 'APPROVED' %}
+      <div class="card mt-4 border-success">
+        <div class="card-header bg-success text-white">Admin Action</div>
+        <div class="card-body">
+          <p>Officer has approved this change. Click Apply to update the official land record.</p>
+          <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+              <label class="form-label">Admin Remarks (Optional)</label>
+              <input type="text" name="admin_remarks" class="form-control">
+            </div>
+            <button type="submit" name="action" value="apply" class="btn btn-success w-100">Apply Correction to Database</button>
+          </form>
+        </div>
+      </div>
+    {% endif %}
+    
+    <a href="{% url 'correction_list' %}" class="btn btn-secondary mt-3">Back to List</a>
+  </div>
+</div>
+{% endblock %}

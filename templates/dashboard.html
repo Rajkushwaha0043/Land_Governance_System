@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<h1 class="h3">Administrative Dashboard</h1>
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="card stat-card"><div class="card-body">
+    <h6 class="text-muted small">Parcels</h6><h2 id="d-parcels">—</h2></div></div></div>
+  <div class="col-md-3"><div class="card stat-card"><div class="card-body">
+    <h6 class="text-muted small">Users</h6><h2 id="d-users">—</h2></div></div></div>
+  <div class="col-md-3"><div class="card stat-card"><div class="card-body">
+    <h6 class="text-muted small">Pending</h6><h2 id="d-pending">—</h2></div></div></div>
+  <div class="col-md-3"><div class="card stat-card"><div class="card-body">
+    <h6 class="text-muted small">Resolved</h6><h2 id="d-resolved">—</h2></div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-md-6"><div class="card"><div class="card-body">
+    <h5>Land Use Distribution</h5><canvas id="chart-landuse"></canvas></div></div></div>
+  <div class="col-md-6"><div class="card"><div class="card-body">
+    <h5>Complaint Status</h5><canvas id="chart-complaints"></canvas></div></div></div>
+</div>
+{% endblock %}
+{% block extra_scripts %}<script src="{% static 'js/dashboard.js' %}"></script>{% endblock %}

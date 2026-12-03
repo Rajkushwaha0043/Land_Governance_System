@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h3">Available Services</h1>
+<ul class="list-group">
+  <li class="list-group-item"><a href="{% url 'map' %}">Explore the GIS map</a></li>
+  <li class="list-group-item"><a href="{% url 'search' %}">Search land records</a></li>
+  <li class="list-group-item"><a href="{% url 'complaint_create' %}">Submit a complaint</a></li>
+  <li class="list-group-item"><a href="{% url 'correction_create' %}">Request a record correction</a></li>
+  <li class="list-group-item"><a href="{% url 'document_list' %}">View documents</a></li>
+</ul>
+{% endblock %}

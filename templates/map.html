@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load static %}
+{% block extra_head %}
+<style>
+ #map{height:calc(100vh - 230px);min-height:460px;border-radius:8px;z-index:1}
+ #sidebar{height:calc(100vh - 230px);overflow-y:auto}
+ .legend-dot{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:middle}
+ @media(max-width:991.98px){#map{height:60vh}#sidebar{height:auto;max-height:50vh}}
+</style>
+{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+  <h1 class="h4 mb-0">Interactive GIS Land Map</h1>
+  <div class="small text-muted">Data loads by visible map area. Click a parcel to view details.</div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-9">
+    <div class="card mb-2"><div class="card-body py-2">
+      <div class="row g-2 align-items-end">
+        <div class="col-md-4"><label for="map-search" class="form-label small mb-1">Search</label>
+          <input id="map-search" type="search" class="form-control form-control-sm" placeholder="Survey or parcel ID"></div>
+        <div class="col-md-3"><label for="filter-village" class="form-label small mb-1">Village</label>
+          <select id="filter-village" class="form-select form-select-sm"><option value="">All villages</option></select></div>
+        <div class="col-md-3"><label for="filter-type" class="form-label small mb-1">Land type</label>
+          <select id="filter-type" class="form-select form-select-sm">
+            <option value="">All types</option>
+            <option value="AGRICULTURAL">Agricultural</option>
+            <option value="RESIDENTIAL">Residential</option>
+            <option value="COMMERCIAL">Commercial</option>
+            <option value="OTHER">Other</option>
+          </select></div>
+        <div class="col-md-2"><button id="btn-search" class="btn btn-gov-primary btn-sm w-100">Search</button></div>
+      </div>
+    </div></div>
+    <div id="map"></div>
+    <div class="mt-2 small d-flex flex-wrap gap-3">
+      <span><span class="legend-dot" style="background:#2e7d32"></span>Agricultural</span>
+      <span><span class="legend-dot" style="background:#1565c0"></span>Residential</span>
+      <span><span class="legend-dot" style="background:#c62828"></span>Commercial</span>
+      <span><span class="legend-dot" style="background:#757575"></span>Other</span>
+    </div>
+  </div>
+  <div class="col-lg-3">
+    <div id="sidebar" class="card"><div class="card-body">
+      <h6 class="text-muted small text-uppercase">Parcel Details</h6>
+      <p id="sidebar-empty" class="text-muted small">Click a parcel on the map.</p>
+      <div id="sidebar-content" class="d-none">
+        <h5 id="sd-parcel-id"></h5>
+        <span id="sd-status-badge" class="badge bg-secondary mb-2"></span>
+        <dl class="row small mb-0">
+          <dt class="col-5">Survey</dt><dd class="col-7" id="sd-survey"></dd>
+          <dt class="col-5">Village</dt><dd class="col-7" id="sd-village"></dd>
+          <dt class="col-5">Tehsil</dt><dd class="col-7" id="sd-tehsil"></dd>
+          <dt class="col-5">District</dt><dd class="col-7" id="sd-district"></dd>
+          <dt class="col-5">Area</dt><dd class="col-7" id="sd-area"></dd>
+          <dt class="col-5">Type</dt><dd class="col-7" id="sd-type"></dd>
+          <dt class="col-5">Holder</dt><dd class="col-7" id="sd-holder"></dd>
+        </dl>
+        <a id="sd-details-link" class="btn btn-sm btn-outline-primary mt-3 w-100 disabled" href="#">View Full Details</a>
+      </div>
+    </div></div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}<script src="{% static 'js/map.js' %}"></script>{% endblock %}

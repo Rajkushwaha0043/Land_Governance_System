@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="p-4 p-md-5 mb-4 bg-gov-light rounded">
+  <h1 class="display-6 fw-bold">Land Records, Transparently.</h1>
+  <p class="lead">Search parcels, explore GIS maps, submit complaints, and track corrections.</p>
+  <form id="home-search" class="row g-2">
+    <div class="col-md-8"><input id="home-q" type="search" class="form-control form-control-lg"
+      placeholder="Survey / Khasra number or parcel ID (e.g., 2129)"></div>
+    <div class="col-md-4"><button class="btn btn-gov-primary btn-lg w-100" type="submit">Search Records</button></div>
+  </form>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="card stat-card"><div class="card-body">
+    <h6 class="text-muted small">Total Parcels</h6><h2 id="s-parcels">—</h2></div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card"><div class="card-body">
+    <h6 class="text-muted small">Villages</h6><h2 id="s-villages">—</h2></div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card"><div class="card-body">
+    <h6 class="text-muted small">Pending Complaints</h6><h2 id="s-complaints">—</h2></div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card"><div class="card-body">
+    <h6 class="text-muted small">Total Area (ha)</h6><h2 id="s-area">—</h2></div></div></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+    <h5>Explore the GIS Map</h5><p>Click any parcel boundary to see details.</p>
+    <a href="{% url 'map' %}" class="btn btn-gov-primary">Open GIS Map</a>
+  </div></div></div>
+  <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+    <h5>Available Services</h5>
+    <ul><li>Land record search</li><li>Complaint submission</li><li>Correction requests</li><li>Document access</li></ul>
+  </div></div></div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+document.getElementById('home-search').addEventListener('submit', function(e){
+  e.preventDefault();
+  var q = document.getElementById('home-q').value.trim();
+  if (q) window.location.href = "{% url 'search' %}?q=" + encodeURIComponent(q);
+});
+fetch('/api/dashboard/statistics/').then(r=>r.ok?r.json():Promise.reject()).then(d=>{
+  document.getElementById('s-parcels').textContent = d.total_parcels ?? '—';
+  document.getElementById('s-villages').textContent = d.total_villages ?? '—';
+  document.getElementById('s-complaints').textContent = d.pending_complaints ?? '—';
+  document.getElementById('s-area').textContent = d.total_area_hectares ?? '—';
+}).catch(()=>{});
+</script>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h3">Search Land Records</h1>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-4"><input name="q" value="{{ q }}" class="form-control" placeholder="Survey or parcel ID"></div>
+  <div class="col-md-3">
+    <select name="village" class="form-select">
+      <option value="">All villages</option>
+      {% for v in villages %}<option value="{{ v }}" {% if v == village %}selected{% endif %}>{{ v }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3">
+    <select name="land_type" class="form-select">
+      <option value="">All types</option>
+      <option value="AGRICULTURAL" {% if land_type == "AGRICULTURAL" %}selected{% endif %}>Agricultural</option>
+      <option value="RESIDENTIAL" {% if land_type == "RESIDENTIAL" %}selected{% endif %}>Residential</option>
+      <option value="COMMERCIAL" {% if land_type == "COMMERCIAL" %}selected{% endif %}>Commercial</option>
+    </select>
+  </div>
+  <div class="col-md-2"><button class="btn btn-gov-primary w-100">Search</button></div>
+</form>
+<table class="table table-striped">
+  <thead><tr><th>Parcel ID</th><th>Survey</th><th>Village</th><th>Type</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for p in page %}
+    <tr>
+      <td>{{ p.parcel_id }}</td>
+      <td>{{ p.survey_number }}</td>
+      <td>{{ p.region.village }}</td>
+      <td>{{ p.get_land_type_display }}</td>
+      <td>{{ p.get_verification_status_display }}</td>
+      <td><a class="btn btn-sm btn-outline-primary" href="{% url 'parcel_detail' p.pk %}">View</a></td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="6" class="text-center text-muted">No records match your search.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% if page.has_other_pages %}
+<nav><ul class="pagination">
+  {% if page.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ page.previous_page_number }}&q={{ q }}&village={{ village }}&land_type={{ land_type }}">Previous</a></li>{% endif %}
+  <li class="page-item disabled"><span class="page-link">{{ page.number }} / {{ page.paginator.num_pages }}</span></li>
+  {% if page.has_next %}<li class="page-item"><a class="page-link" href="?page={{ page.next_page_number }}&q={{ q }}&village={{ village }}&land_type={{ land_type }}">Next</a></li>{% endif %}
+</ul></nav>
+{% endif %}
+{% endblock %}

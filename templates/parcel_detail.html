@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h3">{{ parcel.parcel_id }}</h1>
+<p class="text-muted">{{ parcel.get_verification_status_display }}</p>
+<div class="row g-3">
+  <div class="col-md-6"><div class="card"><div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-5">Survey</dt><dd class="col-7">{{ parcel.survey_number }}</dd>
+      <dt class="col-5">Khasra</dt><dd class="col-7">{{ parcel.khasra_number|default:"—" }}</dd>
+      <dt class="col-5">Village</dt><dd class="col-7">{{ parcel.region.village }}</dd>
+      <dt class="col-5">Tehsil</dt><dd class="col-7">{{ parcel.region.tehsil }}</dd>
+      <dt class="col-5">District</dt><dd class="col-7">{{ parcel.region.district }}</dd>
+      <dt class="col-5">Area (ha)</dt><dd class="col-7">{{ parcel.area_hectares|default:"—" }}</dd>
+      <dt class="col-5">Land type</dt><dd class="col-7">{{ parcel.get_land_type_display }}</dd>
+      <dt class="col-5">Holder</dt><dd class="col-7">{{ parcel.recorded_holder|default:"—" }}</dd>
+    </dl>
+  </div></div></div>
+  <div class="col-md-6">
+    <div id="detail-map" style="height:320px;border-radius:8px"></div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+var map = L.map('detail-map').setView([{{ parcel.boundary.centroid.y|default:31.243 }}, {{ parcel.boundary.centroid.x|default:75.685 }}], 15);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19}).addTo(map);
+fetch('/api/gis/parcels/{{ parcel.id }}/').then(r=>r.json()).then(f=>{
+  L.geoJSON(f, {style:{color:'#0d3b66',weight:3,fillOpacity:0.3}}).addTo(map).getBounds && map.fitBounds(L.geoJSON(f).getBounds());
+}).catch(()=>{});
+</script>
+{% endblock %}

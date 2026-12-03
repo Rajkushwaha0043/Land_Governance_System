@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <h3>Complaints</h3>
+  {% if user.role == 'CITIZEN' %}
+    <a href="{% url 'complaint_create' %}" class="btn btn-gov-primary">New Complaint</a>
+  {% endif %}
+</div>
+
+<table class="table table-striped">
+  <thead>
+    <tr>
+      <th>Number</th>
+      <th>Parcel</th>
+      <th>Status</th>
+      <th>Assigned To</th>
+      <th>Created</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for c in complaints %}
+    <tr>
+      <td>{{ c.complaint_number }}</td>
+      <td>{{ c.parcel.parcel_id }}</td>
+      <td>
+        <span class="badge {% if c.status == 'RESOLVED' %}bg-success{% elif c.status == 'REJECTED' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+          {{ c.get_status_display }}
+        </span>
+      </td>
+      <td>{{ c.assigned_officer.username|default:"Unassigned" }}</td>
+      <td>{{ c.created_at|date:"Y-m-d" }}</td>
+      <td>
+        <a class="btn btn-sm btn-outline-primary" href="{% url 'complaint_detail' c.pk %}">
+          {% if user.role == 'CITIZEN' %}View{% else %}Manage{% endif %}
+        </a>
+      </td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="6" class="text-center text-muted">No complaints yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

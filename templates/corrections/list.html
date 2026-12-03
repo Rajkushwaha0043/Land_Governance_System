@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <h3>Correction Requests</h3>
+  {% if user.role == 'CITIZEN' %}
+    <a href="{% url 'correction_create' %}" class="btn btn-gov-primary">New Request</a>
+  {% endif %}
+</div>
+
+<table class="table table-striped">
+  <thead>
+    <tr>
+      <th>Parcel</th>
+      <th>Field</th>
+      <th>Proposed Value</th>
+      <th>Status</th>
+      <th>Created By</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for c in corrections %}
+    <tr>
+      <td>{{ c.parcel.parcel_id }}</td>
+      <td>{{ c.field_to_correct }}</td>
+      <td>{{ c.proposed_value }}</td>
+      <td><span class="badge bg-info text-dark">{{ c.get_status_display }}</span></td>
+      <td>{{ c.requested_by.username }}</td>
+      <td>
+        <a class="btn btn-sm btn-outline-primary" href="{% url 'correction_detail' c.pk %}">
+          {% if user.role == 'OFFICER' %}Review{% elif user.role == 'ADMIN' %}Apply{% else %}View{% endif %}
+        </a>
+      </td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="6" class="text-center text-muted">No requests found.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
